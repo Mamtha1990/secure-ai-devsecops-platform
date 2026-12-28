@@ -1,6 +1,5 @@
 Assistant: Below is **Session 2, Part B**. Save it as `session-2/part-b.md`.
 
-````markdown
 # Session 2 - Part B: Variables and Facts
 
 **Duration:** 30 minutes | **Level:** Beginner | **Prerequisite:** Session 2 - Part A
@@ -465,7 +464,6 @@ ansible web -m ansible.builtin.debug -a "var=page_color"
 ---
 
 **Next:** Session 2 - Part C: Loops and Conditionals
-````
 
 ## Trainer Tips
 
