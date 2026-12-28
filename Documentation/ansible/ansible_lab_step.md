@@ -71,22 +71,40 @@ Expect `pong` from all three servers.
 ## Step 3: Add the playbooks
 Save each block under the filename shown in its first line.
 
-### Basics
-```yaml
-# 01-ping.yml
+# Ansible Lab Playbooks
+
+Run each block inside your control container to create the playbook files and execute them. Single-quoted `'EOF'` is used so Bash does not expand Jinja2 `{{ }}` variables prematurely.
+
+---
+
+## Basics
+
+### 1. Ping Check (`01-ping.yml`)
+```bash
+cat << 'EOF' > 01-ping.yml
 - hosts: all
   tasks:
     - ping:
+EOF
+
+ansible-playbook 01-ping.yml
 ```
-```yaml
-# 02-facts.yml
+
+### 2. Gather Facts (`02-facts.yml`)
+```bash
+cat << 'EOF' > 02-facts.yml
 - hosts: all
   tasks:
     - debug:
         msg: "{{ ansible_facts['hostname'] }} runs {{ ansible_facts['distribution'] }}"
+EOF
+
+ansible-playbook 02-facts.yml
 ```
-```yaml
-# 03-command.yml
+
+### 3. Run Ad-hoc Command (`03-command.yml`)
+```bash
+cat << 'EOF' > 03-command.yml
 - hosts: all
   tasks:
     - command: uptime
@@ -94,36 +112,56 @@ Save each block under the filename shown in its first line.
       changed_when: false
     - debug:
         var: result.stdout
+EOF
+
+ansible-playbook 03-command.yml
 ```
-```yaml
-# 04-package.yml
+
+### 4. Install Package (`04-package.yml`)
+```bash
+cat << 'EOF' > 04-package.yml
 - hosts: all
   tasks:
     - apt:
         name: tree
         state: present
         update_cache: true
+EOF
+
+ansible-playbook 04-package.yml
 ```
-```yaml
-# 05-directory.yml
+
+### 5. Create Directory (`05-directory.yml`)
+```bash
+cat << 'EOF' > 05-directory.yml
 - hosts: all
   tasks:
     - file:
         path: /opt/demo
         state: directory
         mode: "0755"
+EOF
+
+ansible-playbook 05-directory.yml
 ```
-```yaml
-# 06-copy.yml
+
+### 6. Copy File Content (`06-copy.yml`)
+```bash
+cat << 'EOF' > 06-copy.yml
 - hosts: all
   tasks:
     - copy:
         content: "Managed by Ansible\n"
         dest: /opt/demo/info.txt
         mode: "0644"
+EOF
+
+ansible-playbook 06-copy.yml
 ```
-```yaml
-# 07-user.yml
+
+### 7. Create Group and User (`07-user.yml`)
+```bash
+cat << 'EOF' > 07-user.yml
 - hosts: all
   tasks:
     - group:
@@ -133,37 +171,59 @@ Save each block under the filename shown in its first line.
         groups: students
         append: true
         shell: /bin/bash
+EOF
+
+ansible-playbook 07-user.yml
 ```
 
-### Variables and logic
-```yaml
-# 08-variables.yml
+---
+
+## Variables and Logic
+
+### 8. Variables (`08-variables.yml`)
+```bash
+cat << 'EOF' > 08-variables.yml
 - hosts: all
   vars:
     course: DevOps
   tasks:
     - debug:
         msg: "Welcome to {{ course }}"
+EOF
+
+ansible-playbook 08-variables.yml
 ```
-```yaml
-# 09-loop.yml
+
+### 9. Loops (`09-loop.yml`)
+```bash
+cat << 'EOF' > 09-loop.yml
 - hosts: all
   tasks:
     - file:
         path: "/opt/demo/{{ item }}"
         state: directory
       loop: [dev, test, prod]
+EOF
+
+ansible-playbook 09-loop.yml
 ```
-```yaml
-# 10-condition.yml
+
+### 10. Conditionals (`10-condition.yml`)
+```bash
+cat << 'EOF' > 10-condition.yml
 - hosts: all
   tasks:
     - debug:
         msg: "This is a web server"
       when: "'web' in group_names"
+EOF
+
+ansible-playbook 10-condition.yml
 ```
-```yaml
-# 11-stat.yml
+
+### 11. Check File Status (`11-stat.yml`)
+```bash
+cat << 'EOF' > 11-stat.yml
 - hosts: all
   tasks:
     - stat:
@@ -171,50 +231,76 @@ Save each block under the filename shown in its first line.
       register: info
     - debug:
         msg: "File exists: {{ info.stat.exists }}"
+EOF
+
+ansible-playbook 11-stat.yml
 ```
-```yaml
-# 12-assert.yml
+
+### 12. Assertions (`12-assert.yml`)
+```bash
+cat << 'EOF' > 12-assert.yml
 - hosts: all
   tasks:
     - assert:
         that: ansible_facts['distribution'] == 'Ubuntu'
         success_msg: "Supported OS"
+EOF
+
+ansible-playbook 12-assert.yml
 ```
 
-### Web deployment
-```yaml
-# 13-nginx-install.yml
+---
+
+## Web Deployment
+
+### 13. Install Nginx (`13-nginx-install.yml`)
+```bash
+cat << 'EOF' > 13-nginx-install.yml
 - hosts: web
   tasks:
     - apt:
         name: nginx
         state: present
         update_cache: true
+EOF
+
+ansible-playbook 13-nginx-install.yml
 ```
-```yaml
-# 14-nginx-start.yml
+
+### 14. Start Nginx (`14-nginx-start.yml`)
+```bash
+cat << 'EOF' > 14-nginx-start.yml
 - hosts: web
   tasks:
     - service:
         name: nginx
         state: started
+EOF
+
+ansible-playbook 14-nginx-start.yml
 ```
-```yaml
-# 15-webpage.yml
+
+### 15. Deploy Static Webpage (`15-webpage.yml`)
+```bash
+cat << 'EOF' > 15-webpage.yml
 - hosts: web
   tasks:
     - copy:
         content: "<h1>Version 1 on {{ inventory_hostname }}</h1>"
         dest: /var/www/html/index.html
-```
-Open `http://localhost:8081` and `http://localhost:8082`.
+EOF
 
-Create **page.j2** for the next playbook:
-```html
-<h1>{{ title }}</h1><p>Server: {{ inventory_hostname }}</p>
+ansible-playbook 15-webpage.yml
 ```
-```yaml
-# 16-template.yml
+> **Verify:** Open `http://localhost:8081` and `http://localhost:8082` in your browser.
+
+### 16. Jinja2 Template (`page.j2` & `16-template.yml`)
+```bash
+cat << 'EOF' > page.j2
+<h1>{{ title }}</h1><p>Server: {{ inventory_hostname }}</p>
+EOF
+
+cat << 'EOF' > 16-template.yml
 - hosts: web
   vars:
     title: Deployed from a template
@@ -222,9 +308,14 @@ Create **page.j2** for the next playbook:
     - template:
         src: page.j2
         dest: /var/www/html/index.html
+EOF
+
+ansible-playbook 16-template.yml
 ```
-```yaml
-# 17-handler.yml
+
+### 17. Handlers (`17-handler.yml`)
+```bash
+cat << 'EOF' > 17-handler.yml
 - hosts: web
   tasks:
     - copy:
@@ -236,9 +327,14 @@ Create **page.j2** for the next playbook:
       service:
         name: nginx
         state: reloaded
+EOF
+
+ansible-playbook 17-handler.yml
 ```
-```yaml
-# 18-health-check.yml
+
+### 18. Health Check with Retries (`18-health-check.yml`)
+```bash
+cat << 'EOF' > 18-health-check.yml
 - hosts: web
   tasks:
     - uri:
@@ -248,9 +344,14 @@ Create **page.j2** for the next playbook:
       retries: 3
       delay: 2
       until: health.status == 200
+EOF
+
+ansible-playbook 18-health-check.yml
 ```
-```yaml
-# 19-rolling-update.yml
+
+### 19. Rolling Update (`19-rolling-update.yml`)
+```bash
+cat << 'EOF' > 19-rolling-update.yml
 - hosts: web
   serial: 1
   vars:
@@ -261,11 +362,18 @@ Create **page.j2** for the next playbook:
         dest: /var/www/html/index.html
     - uri:
         url: http://localhost
+EOF
+
+ansible-playbook 19-rolling-update.yml
 ```
 
-### Administration
-```yaml
-# 20-lineinfile.yml
+---
+
+## Administration
+
+### 20. Manage Single Line (`20-lineinfile.yml`)
+```bash
+cat << 'EOF' > 20-lineinfile.yml
 - hosts: all
   tasks:
     - lineinfile:
@@ -273,9 +381,14 @@ Create **page.j2** for the next playbook:
         regexp: '^MODE='
         line: MODE=production
         create: true
+EOF
+
+ansible-playbook 20-lineinfile.yml
 ```
-```yaml
-# 21-blockinfile.yml
+
+### 21. Manage Text Block (`21-blockinfile.yml`)
+```bash
+cat << 'EOF' > 21-blockinfile.yml
 - hosts: all
   tasks:
     - blockinfile:
@@ -283,14 +396,24 @@ Create **page.j2** for the next playbook:
         block: |
           PORT=8080
           LOG_LEVEL=info
+EOF
+
+ansible-playbook 21-blockinfile.yml
 ```
-```yaml
-# 22-cron.yml
+
+### 22. Manage Cron Job (`22-cron.yml`)
+```bash
+cat << 'EOF' > 22-cron.yml
 - hosts: all
   tasks:
     - cron:
         name: demo job
+        minute: "*/5"
+        job: "/bin/echo 'Ansible cron running' >> /opt/demo/cron.log"
+EOF
 
+ansible-playbook 22-cron.yml
+```
 
 Assistant: # 25 Ansible commands for your lab
 
