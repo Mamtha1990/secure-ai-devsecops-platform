@@ -358,4 +358,151 @@ Enter the control node with `docker exec -it control bash`.
 3. Run **#20**, then **#21**, to compare preview with deployment.
 4. Run **#23**, then refresh `localhost:8081` and `localhost:8082` to see Version 3.
 
-Would you like the missing playbooks 22-28 next?
+Assistant: # Playbooks 22-28
+
+Save these in `ansible-lab`. I haven't run them, so rehearse before class. Run **13 and 14** first, because 25 and 27 need Nginx.
+
+### 22: Scheduled job
+```yaml
+# 22-cron.yml
+- hosts: all
+  tasks:
+    - cron:
+        name: demo job
+        minute: "*/5"
+        job: "date >> /tmp/demo.log"
+```
+Verify with `ansible all -a "crontab -l"`. This adds the entry, but the cron daemon isn't running in these containers, so the job won't fire. To start it, run `ansible all -m service -a "name=cron state=started"`.
+
+### 23: Backup to the control node
+```yaml
+# 23-backup.yml
+- hosts: all
+  tasks:
+    - fetch:
+        src: /etc/hosts
+        dest: /ansible/backups/
+```
+Files are saved in a separate folder per server.
+
+### 24: Error handling
+```yaml
+# 24-block-rescue.yml
+- hosts: all
+  tasks:
+    - block:
+        - command: /bin/false
+      rescue:
+        - debug:
+            msg: "Task failed, running recovery"
+      always:
+        - debug:
+            msg: "This always runs"
+```
+The red failure is intentional. The recap should show `rescued=1`.
+
+### 25: Tags
+```yaml
+# 25-tags.yml
+- hosts: web
+  tasks:
+    - copy:
+        content: "<h1>Deployed using tags</h1>"
+        dest: /var/www/html/index.html
+      tags: deploy
+    - uri:
+        url: http://localhost
+      tags: test
+```
+```bash
+ansible-playbook 25-tags.yml --tags deploy
+ansible-playbook 25-tags.yml --skip-tags deploy
+```
+
+### 26: Secrets with Vault
+Create **secret.yml**:
+```yaml
+db_password: Demo123
+```
+```yaml
+# 26-vault.yml
+- hosts: db
+  vars_files:
+    - secret.yml
+  tasks:
+    - copy:
+        content: "DB_PASSWORD={{ db_password }}\n"
+        dest: /root/db.env
+        mode: "0600"
+      no_log: true
+```
+```bash
+ansible-vault encrypt secret.yml
+cat secret.yml
+ansible-playbook 26-vault.yml --ask-vault-pass
+```
+
+### 27: Role
+Create **roles/website/tasks/main.yml**:
+```yaml
+- copy:
+    content: "<h1>{{ site_title }} on {{ inventory_hostname }}</h1>"
+    dest: /var/www/html/index.html
+```
+```yaml
+# 27-role.yml
+- hosts: web
+  roles:
+    - role: website
+      vars:
+        site_title: Deployed by a role
+```
+
+### 28: Cleanup
+```yaml
+# 28-cleanup.yml
+- hosts: web
+  tasks:
+    - service:
+        name: nginx
+        state: stopped
+      failed_when: false
+    - apt:
+        name: "nginx*"
+        state: absent
+        purge: true
+
+- hosts: all
+  tasks:
+    - cron:
+        name: demo job
+        state: absent
+    - user:
+        name: "{{ item }}"
+        state: absent
+        remove: true
+      loop: [student1, student2]
+    - group:
+        name: students
+        state: absent
+    - file:
+        path: "{{ item }}"
+        state: absent
+      loop: [/opt/demo, /tmp/demo.log, /root/db.env]
+```
+
+## Check all syntax
+Decrypt the secret first so the loop doesn't fail on 26:
+```bash
+ansible-vault decrypt secret.yml
+for f in [0-9]*.yml; do ansible-playbook "$f" --syntax-check || echo "FAILED: $f"; done
+ansible-vault encrypt secret.yml
+```
+
+## Reset the lab
+Run on your computer, not inside `control`:
+```bash
+docker compose down
+docker compose up -d
+```
+This gives you fresh servers and keeps your playbooks. If you only restart the containers, run playbook 14 again to start Nginx.
