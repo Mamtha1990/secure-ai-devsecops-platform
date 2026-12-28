@@ -290,3 +290,72 @@ Create **page.j2** for the next playbook:
   tasks:
     - cron:
         name: demo job
+
+
+Assistant: # 25 Ansible commands for your lab
+
+My last answer cut off at playbook 22, so 22-28 are missing. These commands don't need them, but **18-25 use earlier playbooks**. I haven't run these in your lab, so rehearse first.
+
+Enter the control node with `docker exec -it control bash`.
+
+**Pattern:** `ansible <hosts> -m <module> -a "<arguments>"`
+
+## 🔍 Explore
+
+| # | Command | What it does |
+|---|---|---|
+| 1 | `ansible --version` | Shows the version and active config file |
+| 2 | `ansible-inventory --graph` | Shows groups and servers as a tree |
+| 3 | `ansible-inventory --host web1` | Shows variables for `web1` |
+| 4 | `ansible web --list-hosts` | Lists matching hosts without running anything |
+| 5 | `ansible-doc copy` | Opens module help; press `q` to exit |
+
+## 📡 Check servers
+
+| # | Command | What it does |
+|---|---|---|
+| 6 | `ansible all -m ping` | Tests SSH login and Python, not network ICMP |
+| 7 | `ansible all -a "uptime"` | Runs a command using the default `command` module |
+| 8 | `ansible all -m shell -a "df -h \| grep overlay"` | Uses `shell` because pipes need it. If you see `\|`, type a plain pipe |
+| 9 | `ansible web1 -m setup -a "filter=ansible_distribution*"` | Shows only the OS facts |
+| 10 | `ansible 'all:!db' -m ping` | Targets everything except `db` |
+
+## 🛠️ Make changes
+
+| # | Command | What it does |
+|---|---|---|
+| 11 | `ansible all -m file -a "path=/opt/demo state=directory"` | Creates a folder |
+| 12 | `ansible all -m copy -a "content='Hello students' dest=/opt/demo/hello.txt"` | Creates a file with text |
+| 13 | `ansible all -a "cat /opt/demo/hello.txt"` | Verifies the file |
+| 14 | `ansible web -m apt -a "name=nginx state=present update_cache=true"` | Installs Nginx |
+| 15 | `ansible web -m service -a "name=nginx state=started"` | Starts Nginx |
+| 16 | `ansible all -m user -a "name=student2 shell=/bin/bash"` | Creates a user |
+| 17 | `ansible all -m file -a "path=/opt/demo/hello.txt state=absent"` | Deletes the file |
+
+## ▶️ Run playbooks
+
+| # | Command | What it does |
+|---|---|---|
+| 18 | `ansible-playbook 15-webpage.yml --syntax-check` | Checks syntax without running tasks |
+| 19 | `ansible-playbook 15-webpage.yml --list-tasks` | Lists the tasks |
+| 20 | `ansible-playbook 15-webpage.yml --check --diff` | Previews changes without applying them |
+| 21 | `ansible-playbook 15-webpage.yml` | Deploys the page |
+| 22 | `ansible-playbook 15-webpage.yml --limit web1` | Runs on `web1` only |
+| 23 | `ansible-playbook 19-rolling-update.yml -e "version=3"` | Overrides a variable at runtime |
+| 24 | `ansible-playbook 01-ping.yml -vvv` | Shows detailed output for debugging |
+| 25 | `ansible-playbook 19-rolling-update.yml --step` | Asks for confirmation before each task |
+
+## 🎨 Reading the output
+
+- 🟢 **ok:** already correct
+- 🟡 **changed:** Ansible changed something
+- 🔴 **failed / unreachable:** task error / connection problem
+
+## 🎓 Best classroom demo
+
+1. Run **#11 twice**. The first run may show `changed`, and the second should show `ok`. This is **idempotency**.
+2. Run **#14** and **#15** to set up Nginx.
+3. Run **#20**, then **#21**, to compare preview with deployment.
+4. Run **#23**, then refresh `localhost:8081` and `localhost:8082` to see Version 3.
+
+Would you like the missing playbooks 22-28 next?
