@@ -1,22 +1,7 @@
 Git badge link, Please do try
-https://learn.microsoft.com/en-us/training/paths/github-foundations/
 
+* [GitHub Foundations Badge](https://learn.microsoft.com/en-us/training/paths/github-foundations/)
+* [GIT installation link](https://git-scm.com/)
+* [Killercoda links](https://killercoda.com/)
+* [Docker Desktop Download](https://www.docker.com/products/docker-desktop/)
 
-our first mini project full documentation is here
-https://github.com/Savitha-putra/secure-ai-devsecops-platform/blob/main/Documentation/actual_project.md
-
-GitHub link
-https://github.com/Savitha-putra/first_mini_project/tree/testing
-
-Docker Desktop:-
-https://www.docker.com/products/docker-desktop/
-
-
-## 📚 DevOps & Git Resources for Students
-
-Here are the key links and documentation for our upcoming sessions and mini-project:
-
-* **🏅 Git & GitHub Foundations Badge:** [Microsoft Learn – GitHub Foundations (Part 1 of 2)](https://learn.microsoft.com/en-us/training/paths/github-foundations/) — *Complete this learning path to earn your GitHub Foundations badge.*
-* **📖 Mini-Project Documentation:** [OpsPulse – Full Project Blueprint](https://github.com/Savitha-putra/secure-ai-devsecops-platform/blob/main/Documentation/actual_project.md) — *Step-by-step guide, architecture, and 21 Linux triage commands.*
-* **💻 Mini-Project Code Repository:** [GitHub – `first_mini_project` (`testing` branch)](https://github.com/Savitha-putra/first_mini_project/tree/testing) — *Source scripts, systemd service files, and sample reports.*
-* **🐳 Containerization Tool:** [Download Docker Desktop](https://www.docker.com/products/docker-desktop/) — *Install this on your local machine for upcoming container labs.*
